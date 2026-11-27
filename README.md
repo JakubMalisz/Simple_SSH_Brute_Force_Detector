@@ -18,23 +18,23 @@ A lightweight, two-stage SSH brute-force defense system written in pure Bash, op
    sudo cp brute_force_detector.sh /usr/local/bin/
    sudo chown root:root /usr/local/bin/brute_force_detector.sh
    sudo chmod 700 /usr/local/bin/brute_force_detector.sh
-   
+   ```
 2. Copy the systemd service file and enable it:
    ```bash
    sudo cp ssh-log-monitor.service /etc/systemd/system/
    sudo systemctl daemon-reload
    sudo systemctl enable --now ssh-log-monitor.service
-
+   ```
 
 3. Check service status:
    ```bash
    sudo systemctl status ssh-log-monitor.service
-
+   ```
 ## 1. OVERVIEW & ARCHITECTURAL GOALS
 
 
 
-The SSH Brute Force Detector is an automated intrusion prevention tool designed for Linux servers. It mitigates brute-force attacks targeting the SSH daemon by analyzing authentication logs in real time and dynamically injecting packet-filtering rules into iptables.
+Automated intrusion prevention tool designed for Linux. It mitigates brute-force attacks targeting the SSH daemon by analyzing authentication logs in real time and dynamically injecting packet-filtering rules into iptables.
 
 
 
@@ -76,53 +76,32 @@ Unlike static IP blocking solutions, this script enforces a graduated escalation
 ## 3. PROGRAM LOGIC & EXECUTION FLOW
 
 ### 3.1 Log Ingestion & Stream Parsing
-
-The script continuously pipes log output via "tail -F -n 0 /var/log/auth.log". It filters for the string "Failed password for".
-
-- IP Extraction: Extracted via Perl-compatible regular expressions.
-
-- Username Extraction: Extracted using awk, distinguishing between valid system users and invalid/non-existent usernames.
-
-
+The script continuously monitors authentication logs via `tail -F -n 0 /var/log/auth.log`, filtering line-by-line for `"Failed password for"`:
+- **IP Extraction:** Parsed using Perl-compatible regular expressions (`grep -oP`).
+- **Username Extraction:** Parsed via `awk`, handling both existing system users and `invalid user` log formats.
 
 ### 3.2 Sliding Window Counter
-
-- The script uses a Bash associative array mapping each IP address to a space-separated string of UNIX timestamps.
-
-- Every time a failure occurs, the script iterates over the timestamps for that IP, discarding any entries where the time difference exceeds the FRAME.
-
-- The total count of active timestamps within the time frame determines the current threat level (COUNT).
+- Uses a Bash associative array (`ATTEMPTS`) mapping each source IP address to a space-separated list of UNIX timestamps.
+- On every failed login event, timestamps older than `FRAME` seconds are pruned, and the remaining active entries determine the current threat count (`COUNT`).
 
 
 
 ### 3.3 Rule Escalation & Firewall Management
 
-- State 1: Rate Limiting
+Rules are inserted at the **top of the `INPUT` chain (`-I INPUT`)** to ensure immediate evaluation before any permissive firewall rules:
 
-  Trigger: COUNT == LIMIT_ATTEMPTS
+- **Stage 1: Rate Limiting**
+  - **Trigger:** `COUNT == LIMIT_ATTEMPTS`
+  - **Condition:** Executed only if neither a `DROP` rule nor a Rate Limit rule currently exists for the source IP.
+  - **Action:** Inserts an `iptables` rule at the top of `INPUT` matching port `22/tcp` traffic with `--limit` parameters.
 
-  Action: Adds an iptables rule matching port 22 TCP traffic with limit parameters.
-
-  Condition: Executed only if neither a DROP rule nor a Rate Limit rule currently exists for the IP.
-
-
-
-- State 2: Hard DROP
-
-  Trigger: COUNT >= BLOCK_ATTEMPTS
-
-  Action: 
-
-    1. Removes any existing Rate Limit rule for the IP.
-
-    2. Inserts a hard drop rule.
-
-    3. Clears the IP tracking array.
-
-
-
-
-
+- **Stage 2: Hard `DROP`**
+  - **Trigger:** `COUNT >= BLOCK_ATTEMPTS`
+  - **Condition:** Executed if no `DROP` rule currently exists for the source IP.
+  - **Action:**
+    1. Removes the existing Rate Limit rule (`-D INPUT`) for the IP.
+    2. Inserts a full `DROP` rule at the top of the `INPUT` chain (`-I INPUT`).
+    3. Clears the IP's tracking history from memory.
 
 
 ## 4. CONFIGURATION REFERENCE
@@ -133,21 +112,14 @@ All configurable parameters are defined at the top of brute_force_detector.sh:
 
 
 
-- OUTPUT_FILE : Destination file for security incident alerts. (Default: /var/log/failed_attempts_ssh/alert.log)
-
-- FRAME : Time window (in seconds) within which failed attempts are evaluated. (Default: 60)
-
-- LIMIT_ATTEMPTS : Threshold of failed attempts to trigger Rate Limiting. (Default: 5)
-
-- BLOCK_ATTEMPTS : Threshold of failed attempts to trigger complete IP blocking (DROP). (Default: 15)
-
-- RL_RATE : iptables limit parameter governing accepted connection frequency. (Default: 1/minute)
-
-- RL_BURST : iptables limit-burst parameter for initial packet burst size. (Default: 1)
-
-
-
-
+| Parameter | Default Value | Description |
+| :--- | :--- | :--- |
+| `OUTPUT_FILE` | `/var/log/failed_attempts_ssh/alert.log` | Destination file for security incident alerts. |
+| `FRAME` | `60` | Sliding time window (in seconds) for evaluating failed attempts. |
+| `LIMIT_ATTEMPTS` | `5` | Failed attempts threshold to trigger Stage 1 (Rate Limiting). |
+| `BLOCK_ATTEMPTS` | `15` | Failed attempts threshold to trigger Stage 2 (Hard `DROP`). |
+| `RL_RATE` | `1/minute` | `iptables` limit parameter governing accepted connection frequency. |
+| `RL_BURST` | `1` | `iptables` limit-burst parameter for initial packet burst size. |
 
 
 ## 5. SYSTEMD SERVICE DEPLOYMENT
