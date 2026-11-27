@@ -101,7 +101,8 @@ Rules are inserted at the **top of the `INPUT` chain (`-I INPUT`)** to ensure im
   - **Action:**
     1. Removes the existing Rate Limit rule (`-D INPUT`) for the IP.
     2. Inserts a full `DROP` rule at the top of the `INPUT` chain (`-I INPUT`).
-    3. Clears the IP's tracking history from memory.
+    3. Persists the updated firewall configuration to `/etc/iptables/rules.v4` via `iptables-save` (if `/etc/iptables` exists) so the block survives a system reboot.
+    4. Clears the IP's tracking history from memory.
 
 
 ## 4. CONFIGURATION REFERENCE
