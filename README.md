@@ -115,7 +115,7 @@ The script continuously pipes log output via "tail -F -n 0 /var/log/auth.log". I
 
     1. Removes any existing Rate Limit rule for the IP.
 
-    2. Appends a hard drop rule.
+    2. Inserts a hard drop rule.
 
     3. Clears the IP tracking array.
 
