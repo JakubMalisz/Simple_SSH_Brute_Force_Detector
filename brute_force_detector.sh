@@ -55,6 +55,10 @@ sudo tail -F -n 0 /var/log/auth.log | grep --line-buffered "Failed password for"
 			iptables -D INPUT -s "$IP" -p tcp --dport 22 -m limit --limit "$RL_RATE" --limit-burst "$RL_BURST" -j ACCEPT 2>/dev/null
 			iptables -I INPUT -s "$IP" -j DROP
 
+			if [ -d /etc/iptables ]; then
+				iptables-save > /etc/iptables/rules.v4
+			fi
+			
 			MESSAGE="
 			[SSH ALERT]
 			$(date)
