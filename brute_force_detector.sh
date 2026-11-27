@@ -1,5 +1,7 @@
 #!/bin/bash
 
+
+
 OUTPUT_FILE="/var/log/failed_attempts_ssh/alert.log"
 FRAME=60
 LIMIT_ATTEMPTS=5
@@ -7,6 +9,8 @@ BLOCK_ATTEMPTS=15
 RL_RATE="1/minute"
 RL_BURST="1"
 declare -A ATTEMPTS
+
+mkdir -p "$(dirname "$OUTPUT_FILE")"
 
 sudo tail -F -n 0 /var/log/auth.log | grep --line-buffered "Failed password for" | while read -r LINE; do
 
@@ -32,7 +36,7 @@ sudo tail -F -n 0 /var/log/auth.log | grep --line-buffered "Failed password for"
 			
 	if [ "$COUNT" -eq "$LIMIT_ATTEMPTS" ]; then
 		if ! iptables -C INPUT -s "$IP" -p tcp --dport 22 -m limit --limit "$RL_RATE" --limit-burst "$RL_BURST" -j ACCEPT 2>/dev/null && ! iptables -C INPUT -s "$IP" -j DROP 2>/dev/null; then
-			iptables -A INPUT -s "$IP" -p tcp --dport 22 -m limit --limit "$RL_RATE" --limit-burst "$RL_BURST" -j ACCEPT
+			iptables -I INPUT -s "$IP" -p tcp --dport 22 -m limit --limit "$RL_RATE" --limit-burst "$RL_BURST" -j ACCEPT
 			
 			MESSAGE="
 			[SSH ALERT]
@@ -42,13 +46,14 @@ sudo tail -F -n 0 /var/log/auth.log | grep --line-buffered "Failed password for"
 			Username: ${USER}
 			IP: ${IP}"		
 			
-			echo "$MESSAGE" | sed 's/^[ \t]*//' | wall -n
-			echo "$MESSAGE" >> "$OUTPUT_FILE"
+			CLEAN_MSG=$(echo "$MESSAGE" | sed 's/^[ \t]*//')
+			echo "$CLEAN_MSG" | wall -n
+			echo "$CLEAN_MSG" >> "$OUTPUT_FILE"
 		fi	
 	elif [ "$COUNT" -ge "$BLOCK_ATTEMPTS" ]; then
 		if ! iptables -C INPUT -s "$IP" -j DROP 2>/dev/null; then
 			iptables -D INPUT -s "$IP" -p tcp --dport 22 -m limit --limit "$RL_RATE" --limit-burst "$RL_BURST" -j ACCEPT 2>/dev/null
-			iptables -A INPUT -s "$IP" -j DROP
+			iptables -I INPUT -s "$IP" -j DROP
 
 			MESSAGE="
 			[SSH ALERT]
@@ -58,8 +63,9 @@ sudo tail -F -n 0 /var/log/auth.log | grep --line-buffered "Failed password for"
 			Username: ${USER}
 			IP: ${IP}"
 
-			echo "$MESSAGE" | sed 's/^[ \t]*//' | wall -n
-			echo "$MESSAGE" >> "$OUTPUT_FILE"
+			CLEAN_MSG=$(echo "$MESSAGE" | sed 's/^[ \t]*//')
+			echo "$CLEAN_MSG" | wall -n
+			echo "$CLEAN_MSG" >> "$OUTPUT_FILE"
 		fi
 		unset 'ATTEMPTS[$IP]'
 	fi
