@@ -128,8 +128,8 @@ sudo iptables -L INPUT -v -n --line-numbers
 
 The detection and two-stage mitigation workflow has been verified against simulated SSH brute-force attacks in an isolated lab environment. For test procedures and validation results, see [TESTING.md](TESTING.md).
 
-## 8. KNOWN LIMITATIONS & FUTURE IMPROVEMENTS
+## 8. KNOWN LIMITATIONS
 
-- **IPv4 Only:** Currently manages IPv4 rules via `iptables`. Future iterations could add parallel `ip6tables` support or migrate to native `nftables` dynamic sets (`nft set`) for unified dual-stack filtering.
+- **IPv4 Only:** Currently manages only IPv4 rules. 
 - **Distributed Low-and-Slow Attacks:** In-memory tracking entries in `ATTEMPTS` are cleared upon reaching `BLOCK_ATTEMPTS`. Implementing a periodic garbage-collection pass would reclaim memory from single-attempt scanners that never reach the block threshold.
 - **Global Ruleset Persistence:** `iptables-save` dumps the entire active firewall state. On hosts running Docker or VPN interfaces that dynamically inject their own chains, isolating detector rules into a dedicated custom chain (e.g., `SSH_DETECTOR`) would provide cleaner separation.
