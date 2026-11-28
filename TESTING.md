@@ -32,7 +32,7 @@ hydra -l testuser -P /usr/share/wordlists/rockyou.txt -u -t 4 -I ssh://10.0.0.1
 - Hydra initiated 4 parallel tasks (`max 4 tasks per 1 server`), peaking initially at `20.00 tries/min`.
 - Following Stage 1 rate limiting and Stage 2 hard blocking, effective throughput degraded steadily (`20.00 tries/min` -> `12.00 tries/min` -> `9.14 tries/min`) as new TCP handshakes were rejected by `iptables`, until the session was stopped with `Ctrl+C`.
 
-![Attacker Hydra Output](assets/attacker_output.png)
+![Attacker Hydra Output](assets/attacker-output.png)
 
 ---
 
@@ -45,7 +45,7 @@ Both defense stages and their corresponding `wall` / `alert.log` notifications w
 - **Stage 1 (`5` Failed Attempts — Rate Limiting):** Broadcasted `AUTHENTICATION ATTEMPTS RATE LIMIT EXECUTED` and inserted the paired `--syn` rules (`ACCEPT` with `limit: avg 6/min burst 3` followed by `DROP`) on port `22/tcp` at the top of the `INPUT` chain.
 - **Stage 2 (`10` Failed Attempts — Hard Block):** Broadcasted `HOST BLOCKED`, removed both Stage 1 rules, and replaced them with a global `DROP` rule for `10.0.0.2` at the top of `INPUT`.
 
-![Defender Stage 1 and Stage 2 Alerts and Rules](assets/defender_iptables_alerts.png)
+![Defender Stage 1 and Stage 2 Alerts and Rules](assets/defender-iptables-alerts.png)
 
 ### 3.2 Firewall Rule Persistence
 
