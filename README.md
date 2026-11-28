@@ -124,21 +124,11 @@ journalctl -u ssh-log-monitor.service -f
 sudo iptables -L INPUT -v -n --line-numbers
 ```
 
-### Unblocking an IP Address
-1. Find the rule line number:
-   ```bash
-   sudo iptables -L INPUT -n --line-numbers | grep <TARGET_IP>
-   ```
-2. Delete the rule by its line number:
-   ```bash
-   sudo iptables -D INPUT <LINE_NUMBER>
-   ```
-3. Persist the updated ruleset so the unblocked IP remains allowed after a reboot:
-   ```bash
-   sudo iptables-save | sudo tee /etc/iptables/rules.v4 > /dev/null
-   ```
+## 7. TESTING
 
-## 7. KNOWN LIMITATIONS & FUTURE IMPROVEMENTS
+The detection and two-stage mitigation workflow has been verified against simulated SSH brute-force attacks in an isolated lab environment. For test procedures and validation results, see [TESTING.md](TESTING.md).
+
+## 8. KNOWN LIMITATIONS & FUTURE IMPROVEMENTS
 
 - **IPv4 Only:** Currently manages IPv4 rules via `iptables`. Future iterations could add parallel `ip6tables` support or migrate to native `nftables` dynamic sets (`nft set`) for unified dual-stack filtering.
 - **Distributed Low-and-Slow Attacks:** In-memory tracking entries in `ATTEMPTS` are cleared upon reaching `BLOCK_ATTEMPTS`. Implementing a periodic garbage-collection pass would reclaim memory from single-attempt scanners that never reach the block threshold.
