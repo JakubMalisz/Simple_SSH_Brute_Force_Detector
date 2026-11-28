@@ -30,7 +30,7 @@ hydra -l testuser -P /usr/share/wordlists/rockyou.txt -u -t 4 -I ssh://10.0.0.1
 
 **Observed Behavior:**
 - Hydra initiated 4 parallel tasks (`max 4 tasks per 1 server`), peaking initially at `20.00 tries/min`.
-- Following Stage 1 rate limiting and Stage 2 hard blocking, effective throughput degraded steadily (`20.00 tries/min` -> `12.00 tries/min` -> `9.14 tries/min`) as new TCP handshakes were rejected by `iptables`, until the session was stopped with `Ctrl+C`.
+- Following Stage 1 rate limiting and Stage 2 hard blocking, effective throughput degraded steadily (`19.00 tries/min` -> `11.67 tries/min` -> `9.00 tries/min`) as new TCP handshakes were rejected by `iptables`, until the session was stopped with `Ctrl+C`.
 
 ![Attacker Hydra Output](assets/attacker-output.png)
 
