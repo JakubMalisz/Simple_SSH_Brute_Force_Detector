@@ -120,5 +120,5 @@ The detection and two-stage mitigation workflow has been verified against simula
 ## 7. KNOWN LIMITATIONS
 
 - **IPv4 Only:** Currently manages only IPv4 rules. 
-- **Distributed Low-and-Slow Attacks:** In-memory tracking entries in `ATTEMPTS` are cleared upon reaching `BLOCK_ATTEMPTS`. Implementing a periodic garbage-collection pass would reclaim memory from single-attempt scanners that never reach the block threshold.
+- **Distributed Attacks:** In-memory tracking entries in `ATTEMPTS` are cleared upon reaching `BLOCK_ATTEMPTS`. Implementing a periodic garbage-collection pass would reclaim memory from single-attempt scanners that never reach the block threshold.
 - **Global Ruleset Persistence:** `iptables-save` dumps the entire active firewall state. On hosts running Docker or VPN interfaces that dynamically inject their own chains, isolating detector rules into a dedicated custom chain (e.g., `SSH_DETECTOR`) would provide cleaner separation.
