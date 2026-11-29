@@ -112,23 +112,12 @@ User=root
 WantedBy=multi-user.target
 ```
 
-## 6. MAINTENANCE & OPERATIONAL COMMANDS
 
-### Verifying Service Logs
-```bash
-journalctl -u ssh-log-monitor.service -f
-```
-
-### Checking Active Firewall Rules
-```bash
-sudo iptables -L INPUT -v -n --line-numbers
-```
-
-## 7. TESTING
+## 6. TESTING
 
 The detection and two-stage mitigation workflow has been verified against simulated SSH brute-force attacks in an isolated lab environment. For test procedures and validation results, see [TESTING.md](TESTING.md).
 
-## 8. KNOWN LIMITATIONS
+## 7. KNOWN LIMITATIONS
 
 - **IPv4 Only:** Currently manages only IPv4 rules. 
 - **Distributed Low-and-Slow Attacks:** In-memory tracking entries in `ATTEMPTS` are cleared upon reaching `BLOCK_ATTEMPTS`. Implementing a periodic garbage-collection pass would reclaim memory from single-attempt scanners that never reach the block threshold.
