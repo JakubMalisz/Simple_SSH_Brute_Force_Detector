@@ -9,7 +9,7 @@ A lightweight, two-stage SSH brute-force defense system written in pure Bash, op
   - **Stage 1 (Rate Limit):** Throttles new TCP `SYN` connections on port `22` for IPs reaching `LIMIT_ATTEMPTS`.
   - **Stage 2 (Hard Block):** Completely drops (`DROP`) all traffic for IPs reaching `BLOCK_ATTEMPTS` and persists the rule across reboots.
 - **System-Wide Alerts:** Sends live terminal broadcast alerts via `wall` and logs incident details to a dedicated alert log.
-- **Zero Third-Party Dependencies:** Relies strictly on native POSIX/Linux tools (`bash`, `iptables`, `awk`, `grep`, `sed`, `tail`, `date`).
+
 
 ## Quick Setup
 
@@ -41,11 +41,11 @@ Unlike static IP blocking solutions, this script enforces a graduated escalation
 
 ## 2. PREREQUISITES & SYSTEM REQUIREMENTS
 
-- **Operating System:** Linux with `systemd` init manager (compatible with both `iptables-nft` and `iptables-legacy` backends).
+- **Operating System:** Debian-based Linux distribution with `systemd` init manager.
 - **Privileges:** `root` access (required for `iptables` rule manipulation, persistence, and reading system logs).
 - **Core Dependencies:**
   - `bash` (v4.0+ for associative arrays support)
-  - `iptables`
+  - `iptables ` (with `iptables-persistent` installed if persistent rules across reboots are required on Debian-based systems)
   - `tail`, `grep` (with PCRE `-P` support), `awk`, `sed`, `date`
   - `wall` (for system-wide terminal notifications)
 
