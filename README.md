@@ -41,7 +41,7 @@ Unlike static IP blocking solutions, this script enforces a graduated escalation
 
 ## 2. PREREQUISITES & SYSTEM REQUIREMENTS
 
-- **Operating System:** Debian-based Linux distribution with `systemd` init manager.
+- **Operating System:** Debian-based Linux distribution with `systemd` init manager and traditional file-based logging.
 - **Privileges:** `root` access (required for `iptables` rule manipulation, persistence, and reading system logs).
 - **Core Dependencies:**
   - `bash` (v4.0+ for associative arrays support)
