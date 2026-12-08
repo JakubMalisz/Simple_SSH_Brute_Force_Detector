@@ -32,9 +32,9 @@ hydra -l testuser -P /usr/share/wordlists/rockyou.txt -u -t 4 -I ssh://10.0.0.1
 - Hydra initiated 4 parallel tasks (`max 4 tasks per 1 server`).
 - Effective throughput degraded steadily (`19.00 tries/min` -> `11.67 tries/min` -> `9.00 tries/min`) as new TCP handshakes were rejected by `iptables`, until the session was stopped with `Ctrl+C`.
 
-**Note:** With the default parameters and 4 parallel threads (`-t 4`), the permanent Stage 2 `DROP` engaged almost immediately.
-
 ![Attacker Hydra Output](assets/attacker-output.png)
+
+**Note:** With the default parameters and 4 parallel threads (`-t 4`), the permanent Stage 2 `DROP` engaged almost immediately.
 
 ---
 
