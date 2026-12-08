@@ -92,7 +92,7 @@ All configurable parameters are defined at the top of `brute_force_detector.sh`:
 | `RL_RATE` | `6/minute` | `iptables` limit parameter governing accepted new SSH connections per minute. |
 | `RL_BURST` | `3` | `iptables` limit-burst parameter for initial allowed `SYN` packets. |
 
-**Note:** The default parameters are **not universal** and depend on SSH daemon settings (such as `MaxAuthTries`) and incoming traffic patterns. Because aggressive brute-force attacks escalate rapidly to a permanent Stage 2 `DROP` under the default values, Stage 1 rate-limiting serves primarily as a buffer against slower scans.
+**Note:** The default parameters are not universal and depend on SSH daemon settings (such as `MaxAuthTries`) and incoming traffic patterns. With the default values, Stage 1 rate-limiting serves primarily as a buffer against slower scans because aggressive brute-force attacks escalate rapidly to a permanent Stage 2 `DROP`.
 
 ## 5. SYSTEMD SERVICE DEPLOYMENT
 
